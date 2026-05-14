@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Comentários Jusbrasil</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --g900:#003D22;--g700:#006B3E;--g500:#1E9E5E;--g200:#B8DECA;--g100:#D6EFE3;--g50:#EAF7EF;
+  --surface:#E8F5EE;--card:#FFFFFF;
+  --text:#0D2318;--text2:#3A5C49;--muted:#6B8F7A;--border:#C8E6D4;
+  --red:#DC2626;--amber:#D97706;--emerald:#16A34A;--blue:#1967D2;
+  --sh:0 1px 4px rgba(0,60,30,.08);--shh:0 4px 16px rgba(0,60,30,.13);--r:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--surface);color:var(--text);font-size:13px;line-height:1.5;-webkit-font-smoothing:antialiased}
+
+/* HEADER */
+.hdr{background:linear-gradient(135deg,#003520 0%,#005C35 60%,#006B3E 100%);border-bottom:2px solid rgba(255,255,255,.07)}
+.hdr-i{max-width:1400px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:14px 28px}
+.hdr-logo{height:38px;object-fit:contain;flex-shrink:0;}
+.hdr-sep{width:1px;height:30px;background:rgba(255,255,255,.18);flex-shrink:0}
+.hdr-title{font-size:15px;font-weight:700;color:#fff;letter-spacing:-.2px;line-height:1.2}
+.hdr-sub{font-size:11px;color:rgba(255,255,255,.55);margin-top:1px}
+.live-bdg{margin-left:auto;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:5px;padding:5px 11px;font-size:11px;font-weight:600;color:rgba(255,255,255,.8);display:flex;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0}
+.pulse{width:6px;height:6px;background:#34D399;border-radius:50%;animation:pulse 2s infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.8)}}
+
+/* TABS */
+.tabs{background:#002E1C;border-bottom:1px solid rgba(255,255,255,.06)}
+.tabs-i{max-width:1400px;margin:0 auto;display:flex;padding:0 28px}
+.stab{background:none;border:none;padding:11px 20px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;color:rgba(255,255,255,.4);border-bottom:2.5px solid transparent;margin-bottom:-1px;transition:.18s;display:flex;align-items:center;gap:8px}
+.stab:hover{color:rgba(255,255,255,.7)}
+.stab.google.active{color:#fff;border-bottom-color:#22C55E}
+.stab.apple.active{color:#fff;border-bottom-color:#60A5FA}
+.sbadge{background:rgba(255,255,255,.12);border-radius:9px;padding:1px 7px;font-size:10px;font-weight:700}
+
+/* FILTER BAR */
+.fbar{background:rgba(255,255,255,.85);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.fbar-i{max-width:1400px;margin:0 auto;display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:9px 28px}
+.flbl{font-size:10.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;white-space:nowrap}
+.chip{background:var(--g50);border:1px solid var(--g200);border-radius:5px;padding:3px 11px;font-size:12px;font-weight:500;color:var(--g700);cursor:pointer;transition:.15s;font-family:inherit;white-space:nowrap}
+.chip:hover{border-color:var(--g700);background:var(--g100)}
+.chip.active{background:var(--g700);color:#fff;border-color:var(--g700)}
+.fsep{width:1px;height:20px;background:var(--border)}
+input[type=date]{border:1px solid var(--border);border-radius:5px;padding:3px 8px;font-size:12px;font-family:inherit;color:var(--text);background:#fff;outline:none;cursor:pointer;transition:.15s}
+input[type=date]:focus{border-color:var(--g700)}
+.bapply{background:var(--g700);border:none;border-radius:5px;padding:3px 13px;font-size:12px;font-weight:600;color:#fff;cursor:pointer;font-family:inherit;transition:.15s}
+.bapply:hover{background:var(--g900)}
+
+/* MAIN */
+.main{max-width:1400px;margin:0 auto;padding:20px 28px 36px}
+
+/* KPI ROW */
+.krow{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px}
+.kcard{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:15px 16px;box-shadow:var(--sh);display:flex;align-items:flex-start;gap:11px;position:relative;overflow:hidden;transition:.15s}
+.kcard:hover{box-shadow:var(--shh);border-color:var(--g200)}
+.kcard::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:10px 10px 0 0}
+.kcard.cg::after{background:linear-gradient(90deg,#22C55E,#15803D)}
+.kcard.cr::after{background:linear-gradient(90deg,#F87171,#DC2626)}
+.kcard.ca::after{background:linear-gradient(90deg,#FCD34D,#D97706)}
+.kcard.cb::after{background:linear-gradient(90deg,#60A5FA,#2563EB)}
+.kico{width:34px;height:34px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.kico.g{background:#DCFCE7}.kico.r{background:#FEE2E2}.kico.a{background:#FEF3C7}.kico.b{background:#DBEAFE}
+.kv{font-size:21px;font-weight:700;color:var(--text);line-height:1;letter-spacing:-.4px}
+.kl{font-size:11px;color:var(--muted);margin-top:2px;font-weight:500}
+.ktag{font-size:10px;font-weight:600;margin-top:5px;padding:2px 7px;border-radius:4px;display:inline-block}
+.tag-n{background:#FEE2E2;color:#B91C1C}.tag-p{background:#DCFCE7;color:#15803D}.tag-u{background:#FEF3C7;color:#92400E}.tag-i{background:#DBEAFE;color:#1D4ED8}
+
+/* GRIDS */
+.g3{display:grid;grid-template-columns:280px 260px 1fr;gap:14px;margin-bottom:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+
+/* CHART CARD */
+.cc{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;box-shadow:var(--sh)}
+.ct{font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:5px;margin-bottom:3px}
+.cs{font-size:11px;color:var(--muted);margin-bottom:12px}
+.cwrap{position:relative;width:100%}
+
+/* RATING */
+.rlist{display:flex;flex-direction:column;gap:6px}
+.rrow{display:flex;align-items:center;gap:7px}
+.rn{font-size:11px;font-weight:700;color:var(--text2);min-width:11px;text-align:right}
+.rs{font-size:10px;color:#FBBF24;min-width:50px;letter-spacing:.5px}
+.rtr{flex:1;background:var(--g50);border-radius:3px;height:18px;overflow:hidden;border:1px solid var(--g200)}
+.rfi{height:100%;border-radius:3px;display:flex;align-items:center;padding-left:6px;transition:width .8s cubic-bezier(.4,0,.2,1)}
+.rc{font-size:10px;font-weight:700;color:#fff}
+.rp{font-size:10px;color:var(--muted);min-width:28px;text-align:right;font-weight:500}
+
+/* SENTIMENT CARD */
+.senti-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px}
+.platform-score{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.pscore{background:var(--g50);border:1px solid var(--g200);border-radius:6px;padding:4px 10px;display:flex;align-items:center;gap:5px;cursor:pointer;transition:.15s}
+.pscore:hover{border-color:var(--g700);background:var(--g100)}
+.pscore-icon{font-size:13px}
+.pscore-val{font-size:14px;font-weight:700;color:var(--text);line-height:1}
+.pscore-val.editable{border:none;background:transparent;font-size:14px;font-weight:700;color:var(--text);width:36px;outline:none;font-family:inherit;cursor:text}
+.pscore-label{font-size:10px;color:var(--muted);font-weight:500}
+.pscore-edit-hint{font-size:9px;color:var(--muted);font-style:italic}
+.donut-wrap{display:flex;align-items:center;gap:12px}
+.dcbox{position:relative;width:118px;height:118px;flex-shrink:0}
+.dctr{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.dav{font-size:16px;font-weight:700;color:var(--text);line-height:1}
+.dal{font-size:9px;color:var(--muted);margin-top:1px}
+.dlegs{display:flex;flex-direction:column;gap:7px}
+.dleg{display:flex;align-items:center;gap:6px}
+.ddot{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+.dll{font-size:11px;color:var(--text2)}
+.dlv{font-size:13px;font-weight:700;color:var(--text);line-height:1}
+.dlp{font-size:10px;color:var(--muted)}
+
+/* THEME BARS */
+.tlist{display:flex;flex-direction:column;gap:5px}
+.trow{display:flex;align-items:center;gap:7px}
+.tn{font-size:11px;font-weight:500;color:var(--text2);min-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttr{flex:1;background:var(--g50);border-radius:3px;height:16px;overflow:hidden;border:1px solid var(--g200)}
+.tfi{height:100%;border-radius:3px;display:flex;align-items:center;padding-left:5px;transition:width .65s ease}
+.tc{font-size:10px;font-weight:700;color:#fff}
+.tp{font-size:10px;color:var(--muted);min-width:26px;text-align:right;font-weight:500}
+
+/* TIMELINE LEGEND */
+.leg{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:9px}
+.li{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text2);font-weight:500}
+.lsq{width:8px;height:8px;border-radius:2px}
+.lln{width:14px;height:2px;border-radius:1px}
+
+/* VERSION PILLS */
+.vpills{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.vpill{background:var(--g50);border:1px solid var(--g200);border-radius:4px;padding:2px 9px;font-size:11px;font-weight:600;color:var(--g700)}
+
+/* WORD CLOUD */
+.wcloud{width:100%;min-height:220px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 10px;padding:8px 4px;cursor:default;user-select:none}
+.wword{display:inline-block;border-radius:4px;padding:2px 5px;transition:transform .15s,opacity .15s;cursor:default;font-weight:600;line-height:1.3}
+.wword:hover{transform:scale(1.12);opacity:.85}
+
+/* SECTION DIVIDER */
+.sdiv{display:flex;align-items:center;gap:10px;margin:20px 0 13px}
+.sline{flex:1;height:1px;background:var(--border)}
+.slbl{font-size:12px;font-weight:700;color:var(--text2);white-space:nowrap;display:flex;align-items:center;gap:5px;padding:0 4px}
+
+/* COMMENTS */
+.cbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;flex-wrap:wrap;gap:8px}
+.ccount{font-size:12px;font-weight:600;color:var(--text2)}
+.sfilts{display:flex;gap:5px}
+.sf{background:var(--g50);border:1px solid var(--g200);border-radius:5px;padding:4px 11px;font-size:11px;font-weight:600;color:var(--text2);cursor:pointer;transition:.15s;font-family:inherit}
+.sf.all.active{background:var(--g700);color:#fff;border-color:var(--g700)}
+.sf.neg.active{background:#FEE2E2;color:#B91C1C;border-color:#FECACA}
+.sf.pos.active{background:#DCFCE7;color:#15803D;border-color:#BBF7D0}
+.sf.neu.active{background:#FEF3C7;color:#92400E;border-color:#FDE68A}
+
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ccard{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;border-left:3px solid var(--border);transition:.15s}
+.ccard:hover{box-shadow:var(--shh)}
+.ccard.pos{border-left-color:#16A34A}.ccard.neu{border-left-color:#D97706}.ccard.neg{border-left-color:#DC2626}
+.ctop{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-bottom:5px}
+.cst{font-size:11px;color:#FBBF24;letter-spacing:.5px}
+.cdt{font-size:10px;color:var(--muted);font-weight:500;margin-left:auto}
+.cvr{font-size:10px;background:var(--g50);color:var(--g700);padding:1px 6px;border-radius:3px;font-weight:600;border:1px solid var(--g200)}
+.ctitle{font-size:12px;font-weight:700;color:var(--text);margin-bottom:3px;line-height:1.3}
+.ctx{font-size:12px;color:var(--text2);line-height:1.55}
+.cuser{font-size:10px;color:var(--muted);margin-top:4px;font-style:italic}
+.cfoot{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.ctheme{font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px}
+.cstore{font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px}
+.cstore.google{background:#E6F5EE;color:var(--g700)}.cstore.apple{background:#DBEAFE;color:#1D4ED8}
+.emptymsg{grid-column:1/-1;text-align:center;padding:28px;color:var(--muted);font-size:13px}
+.morebtn{display:block;width:fit-content;margin:13px auto 0;background:#fff;border:1px solid var(--border);border-radius:6px;padding:7px 24px;font-size:12px;font-weight:600;color:var(--text2);cursor:pointer;font-family:inherit;transition:.15s}
+.morebtn:hover{border-color:var(--g700);color:var(--g700)}
+
+@media(max-width:1100px){.krow{grid-template-columns:repeat(3,1fr)}.g3{grid-template-columns:1fr 1fr}}
+@media(max-width:768px){.krow{grid-template-columns:repeat(2,1fr)}.g3,.g2{grid-template-columns:1fr}.cgrid{grid-template-columns:1fr}.main,.fbar-i,.tabs-i,.hdr-i{padding-left:14px;padding-right:14px}}
+
+/* UPLOAD BUTTON */
+.upload-area{display:flex;align-items:center;gap:8px;margin-left:auto}
+.upload-btn{background:#fff;border:1.5px dashed var(--g700);border-radius:6px;padding:5px 14px;font-size:12px;font-weight:600;color:var(--g700);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:6px;transition:.15s;white-space:nowrap}
+.upload-btn:hover{background:var(--g50);border-color:var(--g900)}
+.upload-btn svg{flex-shrink:0}
+.upload-status{font-size:11px;font-weight:600;color:var(--g700);display:none;align-items:center;gap:4px;background:var(--g50);border:1px solid var(--g200);border-radius:5px;padding:3px 10px;white-space:nowrap}
+.upload-status.show{display:flex}
+.upload-status.err{background:#FEE2E2;border-color:#FECACA;color:#B91C1C}
+#xlsxFileInput{display:none}
+
+
+/* ═══ SHARE BUTTON + MODAL ═══ */
+.share-btn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:6px 13px;font-size:12px;font-weight:600;color:#fff;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:6px;transition:.18s;white-space:nowrap;flex-shrink:0}
+.share-btn:hover{background:rgba(255,255,255,.25);border-color:rgba(255,255,255,.4)}
+.share-btn svg{flex-shrink:0}
+
+/* OVERLAY */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,30,15,.55);backdrop-filter:blur(4px);z-index:1000;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+
+/* MODAL CARD */
+.modal{background:#fff;border-radius:14px;padding:0;width:440px;max-width:calc(100vw - 32px);box-shadow:0 20px 60px rgba(0,30,15,.25),0 4px 16px rgba(0,30,15,.12);overflow:hidden;animation:slideUp .22s cubic-bezier(.4,0,.2,1)}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.modal-header{background:linear-gradient(135deg,#003520 0%,#006B3E 100%);padding:18px 22px 16px;display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:15px;font-weight:700;color:#fff;display:flex;align-items:center;gap:8px}
+.modal-close{background:rgba(255,255,255,.15);border:none;border-radius:6px;width:28px;height:28px;color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s}
+.modal-close:hover{background:rgba(255,255,255,.3)}
+.modal-body{padding:20px 22px 22px}
+
+/* SECTION TITLE */
+.share-section-title{font-size:11px;font-weight:700;color:#6B8F7A;text-transform:uppercase;letter-spacing:.7px;margin:14px 0 8px}
+.share-section-title:first-child{margin-top:0}
+
+/* SHARE OPTION ROWS */
+.share-options{display:flex;flex-direction:column;gap:7px}
+.share-opt{display:flex;align-items:center;gap:12px;background:#F4FAF7;border:1px solid #C8E6D4;border-radius:8px;padding:11px 14px;cursor:pointer;transition:.15s;text-decoration:none}
+.share-opt:hover{background:#E2F3EA;border-color:#006B3E;transform:translateX(2px)}
+.share-opt-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.share-opt-text{flex:1}
+.share-opt-label{font-size:13px;font-weight:700;color:#0D2318}
+.share-opt-desc{font-size:11px;color:#6B8F7A;margin-top:1px}
+.share-opt-arrow{font-size:16px;color:#A8D4BB;transition:.15s}
+.share-opt:hover .share-opt-arrow{color:#006B3E}
+
+/* DIVIDER */
+.share-divider{height:1px;background:#E8F5EE;margin:16px 0}
+
+/* COPY LINK AREA */
+.copy-link-row{display:flex;gap:7px}
+.copy-link-input{flex:1;border:1px solid #C8E6D4;border-radius:6px;padding:8px 11px;font-size:12px;font-family:inherit;color:#3A5C49;background:#F4FAF7;outline:none;cursor:text}
+.copy-link-input:focus{border-color:#006B3E}
+.copy-link-btn{background:#006B3E;border:none;border-radius:6px;padding:8px 14px;font-size:12px;font-weight:700;color:#fff;cursor:pointer;font-family:inherit;transition:.15s;white-space:nowrap;display:flex;align-items:center;gap:5px}
+.copy-link-btn:hover{background:#004D2C}
+.copy-link-btn.copied{background:#16A34A}
+
+/* EXPORT SECTION */
+.export-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.export-opt{display:flex;flex-direction:column;align-items:center;gap:6px;background:#F4FAF7;border:1px solid #C8E6D4;border-radius:8px;padding:12px 10px;cursor:pointer;transition:.15s;font-family:inherit;border-color:#C8E6D4}
+.export-opt:hover{background:#E2F3EA;border-color:#006B3E}
+.export-opt-icon{font-size:22px}
+.export-opt-label{font-size:11px;font-weight:700;color:#0D2318}
+.export-opt-desc{font-size:10px;color:#6B8F7A;text-align:center}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);background:#0D2318;color:#fff;padding:10px 20px;border-radius:8px;font-size:13px;font-weight:600;opacity:0;transition:.3s;z-index:2000;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-i">
+    <img class="hdr-logo" src="data:image/png;base64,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" alt="Jusbrasil">
+    <div class="hdr-sep"></div>
+    <div>
+      <div class="hdr-title">Comentários dos Aplicativos — Play Store &amp; App Store</div>
+      <div class="hdr-sub">Análise qualitativa e quantitativa · Consulta Processual</div>
+    </div>
+    <button class="share-btn" onclick="openShareModal()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        Compartilhar
+      </button>
+      <div class="live-bdg"><div class="pulse"></div>Dados · Mai/2026</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tabs-i">
+    <button class="stab google active" onclick="switchStore('google',this)">▶ Google Play Store<span class="sbadge">195</span></button>
+    <button class="stab apple" onclick="switchStore('apple',this)"> Apple App Store<span class="sbadge">18</span></button>
+  </div>
+</div>
+
+<div class="fbar">
+  <div class="fbar-i">
+    <span class="flbl">Período</span>
+    <button class="chip active" onclick="setPreset(this,'all')">Tudo</button>
+    <button class="chip" onclick="setPreset(this,'7d')">Últimos 7 dias</button>
+    <button class="chip" onclick="setPreset(this,'month')">Este mês</button>
+    <div class="fsep"></div>
+    <span class="flbl">Personalizado</span>
+    <input type="date" id="dateFrom">
+    <span style="font-size:11px;color:var(--muted)">até</span>
+    <input type="date" id="dateTo">
+    <button class="bapply" onclick="applyCustom()">Aplicar</button>
+
+    <div class="upload-area">
+      <input type="file" id="xlsxFileInput" accept=".xlsx,.xls" onchange="handleXlsxUpload(event)">
+      <button class="upload-btn" onclick="document.getElementById('xlsxFileInput').click()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Atualizar Planilha
+      </button>
+      <div class="upload-status" id="uploadStatus"></div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="krow" id="krow"></div>
+
+  <div class="g3">
+    <!-- Rating Distribution -->
+    <div class="cc">
+      <div class="ct">⭐ Distribuição de Notas</div>
+      <div class="cs" id="rsub">Quantidade por estrela</div>
+      <div class="rlist" id="rbars"></div>
+    </div>
+
+    <!-- Sentiment + Platform Score -->
+    <div class="cc">
+      <div class="senti-header">
+        <div class="ct">🎯 Sentimento Geral</div>
+      </div>
+      <div class="platform-score" id="platformScore">
+        <!-- injected by JS -->
+      </div>
+      <div class="donut-wrap">
+        <div class="dcbox"><canvas id="donutChart" width="118" height="118"></canvas>
+          <div class="dctr"><div class="dav" id="dav">—</div><div class="dal">nota média</div></div>
+        </div>
+        <div class="dlegs" id="dlegs"></div>
+      </div>
+    </div>
+
+    <!-- Timeline -->
+    <div class="cc">
+      <div class="ct">📅 Evolução Diária de Avaliações</div>
+      <div class="cs" id="tlsub"></div>
+      <div class="leg" id="tlleg"></div>
+      <div class="cwrap" style="height:188px"><canvas id="tlchart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Row 2: Themes + Version -->
+  <div class="g2">
+    <div class="cc">
+      <div class="ct">🏷️ Temas dos Comentários</div>
+      <div class="cs">Classificação automática por assunto — comentários com texto</div>
+      <div class="tlist" id="tbars"></div>
+    </div>
+    <div class="cc">
+      <div class="ct">📦 Avaliação por Versão</div>
+      <div class="cs" id="vsub">Nota média e volume por versão</div>
+      <div class="vpills" id="vpills"></div>
+      <div class="cwrap" style="height:175px"><canvas id="vchart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Word Cloud -->
+  <div class="cc" style="margin-bottom:14px">
+    <div class="ct">☁️ Nuvem de Palavras</div>
+    <div class="cs" id="wcsub">Palavras mais frequentes nos comentários — tamanho proporcional à quantidade</div>
+    <div class="wcloud" id="wordCloud"></div>
+  </div>
+
+  <!-- Comments -->
+  <div class="sdiv"><div class="sline"></div><div class="slbl">💬 Comentários dos Usuários</div><div class="sline"></div></div>
+  <div class="cbar">
+    <div class="ccount" id="ccount"></div>
+    <div class="sfilts">
+      <button class="sf all active" onclick="filterSent(this,'all')">Todos</button>
+      <button class="sf neg" onclick="filterSent(this,'neg')">👎 Negativos</button>
+      <button class="sf pos" onclick="filterSent(this,'pos')">👍 Positivos</button>
+      <button class="sf neu" onclick="filterSent(this,'neu')">😐 Neutros</button>
+    </div>
+  </div>
+  <div class="cgrid" id="cgrid"></div>
+  <button class="morebtn" id="morebtn" onclick="showMore()">Carregar mais ↓</button>
+</div>
+
+<script>
+// ══════════ DATA ══════════
+const GDATA = [{"r": 1.0, "t": "aplicativo não funciona mais, não faz login eo da erro", "d": "2026-04-01", "v": "1.31.0", "th": "Bug/Erro"}, {"r": 1.0, "t": "tem dois anos que eu tento fazer o cancelamento e eles faz o agendamento do cancelamento e continua cobrando isso é um roubo já tentei cancelar de todas as formas", "d": "2026-04-01", "v": "1.31.0", "th": "Cancelamento"}, {"r": 5.0, "t": "", "d": "2026-04-01", "v": "1.31.0", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-04-01", "v": "1.31.0", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-04-02", "v": "1.31.0", "th": "Outros"}, {"r": 2.0, "t": "já foi ótimo app , por ser pago deveria atualizar mais rápido demora até 10 dias , agora não quer funcionar pois está dando erro e a mensagem q excedeu o limite de uso , mas é pago justamente p ter uso ilimitado.", "d": "2026-04-02", "v": "1.31.0", "th": "Atualização"}, {"r": 5.0, "t": "", "d": "2026-04-02", "v": "1.71.0", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-04-02", "v": "1.31.0", "th": "Outros"}, {"r": 1.0, "t": "solicitei cancelamento e mesmo assim teve desconto no meu cartão de crédito", "d": "2026-04-03", "v": "1.31.0", "th": "Cancelamento"}, {"r": 5.0, "t": "", "d": "2026-04-03", "v": "1.31.0", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-04-04", "v": "1.31.0", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-04-04", "v": "1.71.0", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-04-05", "v": "1.31.0", "th": "Outros"}, {"r": 2.0, "t": "Muito burocrático. Utilizo pelo computador e todas as vezes exige desconectar os serviços anteriores. E para este ato é uma burocracia grande e perda de tempo. Muita propaganda para pouca entrega.", "d": "2026-04-05", "v": "1.71.0", "th": "Outros"}, {"r": 1.0, "t": "horrible", "d": "2026-04-06", "v": "", "th": "Outros"}, {"r": 3.0, "t": "Está péssimo. Eu uso VPN tenho meu aparelho e minha privacidade. Eu não vou ficar sem vpn. Vc precisam cuidar de adaptar o seu app aos usuários. Simplesmente mesmo ele fora do túnel da vpn está travando. Está horrível", "d": "2024-08-05", "v": "", "th": "Bug/Erro"}, {"r": 1.0, "t": "como faço ta cancelar assinatura nao estou conseguindo", "d": "2026-04-06", "v": "1.31.0", "th": "Cancelamento"}, {"r": 1.0, "t": "nao da pra acompanhar mais o processo como antes agora e uma IA respondendo melhor como era antes", "d": "2026-04-06", "v": "1.71.0", "th": "IA/Chatbot"}, {"r": 3.0, "t": "", "d": "2026-04-07", "v": "1.31.0", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-04-07", "v": "1.71.0", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-04-07", "v": "", "th": "Outros"}, {"r": 1.0, "t": "estou pagando e faz 3 mesea que não consigo entrar prá ver 👀 acho que vou cancelar os descontos do meu cartão automático", "d": "2026-04-08", "v": "1.31.0", "th": "Cancelamento"}, {"r": 5.0, "t": "muito bom", "d": "2026-04-08", "v": "1.31.0", "th": "Outros"}, {"r": 1.0, "t": "péssimo já foi bom agora nem abre mais nada 😤", "d": "2026-04-08", "v": "", "th": "Outros"}, {"r": 1.0, "t": "Me cobrou a renovação, mesmo eu tendo cancelado a assinatura...", "d": "2026-04-08", "v": "1.31.0", "th": "Cancelamento"}, {"r": 5.0, "t": "não entendo muito", "d": "2026-04-08", "v": "1.31.0", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-04-08", "v": "1.31.0", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-04-08", "v": "1.31.0", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-04-09", "v": "1.71.0", "th": "Outros"}, {"r": 5.0, "t": "fui stalkear o bofe e botei o nome dele aq e descobri que foi processado horrores de vezes por umas coisa bem babado, graças a esse aplicativo, bloqueei ele KKK", "d": "2026-04-10", "v": "1.31.0", "th": "Cobrança"}, {"r": 5.0, "t": "", "d": "2026-04-10", "v": "1.31.0", "th": "Outros"}, {"r": 1.0, "t": "Não estou utilizando e veio cobrança, já cancelei e mesmo assim cobrou.", "d": "2026-04-10", "v": "1.71.0", "th": "Cobrança"}, {"r": 5.0, "t": "ok", "d": "2026-04-10", "v": "1.31.0", "th": "Outros"}, {"r": 1.0, "t": "uma.meda e um roubo continuam a me cobrar a meses", "d": "2026-04-10", "v": "1.31.0", "th": "Cobrança"}, {"r": 5.0, "t": "ok", "d": "2026-04-11", "v": "1.31.0", "th": "Outros"}, {"r": 1.0, "t": "o Jusbrasil gratuito e o contém as mesmas informações que o pago então não a porque pagar!", "d": "2026-04-11", "v": "1.71.0", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-04-12", "v": "1.31.0", "th": "Outros"}, {"r": 1.0, "t": "nem abre no Moto G35 5G kkkkk", "d": "2026-04-12", "v": "1.31.0", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-04-12", "v": "1.31.0", "th": "Outros"}, {"r": 1.0, "t": "já pedi o cancelamento da assinatura do Jusbrasil e ainda está vindo cobrança na minha conta. o que devo fazer?", "d": "2026-04-12", "v": "1.31.0", "th": "Cancelamento"}, {"r": 5.0, "t": "", "d": "2026-04-13", "v": "1.31.0", "th": "Outros"}, {"r": 1.0, "t": "lento", "d": "2026-04-13", "v": "", "th": "Bug/Erro"}, {"r": 5.0, "t": "", "d": "2026-04-13", "v": "1.31.0", "th": "Outros"}, {"r": 5.0, "t": "Estao usando meu nome pra processar muitas empresas.. Daniela Abreu Silva MG BH. NAO estou processando ninguem. estao sujando meu nome. deve ser laranjas do governo.", "d": "2026-04-13", "v": "1.31.0", "th": "Outros"}, {"r": 1.0, "t": "Depois da atualização ficou muito pior.", "d": "2026-04-13", "v": "", "th": "Atualização"}, {"r": 1.0, "t": "meus jus não abre direito ,não consigo ver nada", "d": "2026-04-14", "v": "1.87.0", "th": "Bug/Erro"}, {"r": 1.0, "t": "atualização muito ruim zero estrelas.", "d": "2026-04-14", "v": "1.87.0", "th": "Atualização"}, {"r": 1.0, "t": "eu quero ver processo dos outros em paz", "d": "2026-04-14", "v": "", "th": "Processo"}, {"r": 5.0, "t": "", "d": "2026-04-14", "v": "", "th": "Outros"}, {"r": 4.0, "t": "", "d": "2026-04-14", "v": "1.87.0", "th": "Outros"}, {"r": 1.0, "t": "", "d": "2026-04-14", "v": "", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-04-14", "v": "1.87.0", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-04-14", "v": "1.31.0", "th": "Outros"}, {"r": 2.0, "t": "não gostei dessa nova atualização 😕 ficou péssimo", "d": "2026-02-11", "v": "1.87.0", "th": "Atualização"}, {"r": 5.0, "t": "", "d": "2026-04-15", "v": "", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-04-15", "v": "1.87.0", "th": "Outros"}, {"r": 1.0, "t": "Não é barato, quando ele te avisa da atualização do status, já tá perto de perder o prazo... É incrível como uma empresa começa a ganhar dinheiro eles fazem de tudo pra estragar, fazer menos, ser menos útil. qual o objetivo? economizar? perdendo clientes por n fazer bem o que se propõe!? péssimo. desconta o valor da assinatura por 30 dia, vc cancela no dia seguinte ao desconto e eles cancelam seu acesso. ou seja ,roubam seu dinheiro.", "d": "2026-03-31", "v": "1.87.0", "th": "Cancelamento"}, {"r": 5.0, "t": "app perfeito tira todas as dúvidas e acompanhar o processo direitinho o app está de parabéns eu recomendo", "d": "2026-04-15", "v": "", "th": "Processo"}, {"r": 1.0, "t": "ja foi bom", "d": "2026-04-15", "v": "1.29.0", "th": "Outros"}, {"r": 1.0, "t": "Conforme consta em meu cadastro na plataforma do Google Play, a vigência da referida assinatura tem término previsto para o dia 17 de abril de 2026. No entanto, foi efetuada cobrança antes da data de encerramento do período contratado, o que caracteriza uma irregularidade. Ressalto que tal cobrança antecipada gerou constrangimentos e dificuldades financeiras, impactando diretamente na resolução de outros compromissos pessoais urgentes.", "d": "2026-04-16", "v": "1.31.0", "th": "Cobrança"}, {"r": 5.0, "t": "", "d": "2026-04-16", "v": "", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-04-16", "v": "1.87.0", "th": "Outros"}, {"r": 1.0, "t": "essa última atualização ficou horrível, muito difícil acompanhar o processo assim", "d": "2026-04-16", "v": "1.87.0", "th": "Atualização"}, {"r": 1.0, "t": "um aplicativo púbico que você tem que pagar até para ler ó governo vocês nao acha que a população ja não paga imposto até de mais não esse aplicativo deveria ser de graça", "d": "2026-04-17", "v": "1.87.0", "th": "Outros"}, {"r": 3.0, "t": "essa nova versão ta horrível", "d": "2026-04-17", "v": "1.87.0", "th": "Atualização"}, {"r": 1.0, "t": "antes mostrva oq acontecia agra n mostra mais so mostr perguntas isso aconteceu dpois q foi atualizado o app e ficou ouor doque ja tava", "d": "2026-04-17", "v": "1.87.0", "th": "Atualização"}, {"r": 5.0, "t": "ótima", "d": "2026-04-17", "v": "1.87.0", "th": "Outros"}, {"r": 1.0, "t": "jus IA horrivel.", "d": "2026-04-17", "v": "1.87.0", "th": "IA/Chatbot"}, {"r": 5.0, "t": "Até então estou achando ótimo. O app informa em qual situação está o processo e os próximos passos.", "d": "2026-04-17", "v": "1.87.0", "th": "Processo"}, {"r": 5.0, "t": "", "d": "2026-04-17", "v": "", "th": "Outros"}, {"r": 5.0, "t": "otimo muito bom", "d": "2026-04-17", "v": "1.31.0", "th": "Outros"}, {"r": 2.0, "t": "depois que atualizou ficou péssimo", "d": "2026-04-18", "v": "1.87.0", "th": "Atualização"}, {"r": 5.0, "t": "", "d": "2026-04-18", "v": "1.87.0", "th": "Outros"}, {"r": 2.0, "t": "já foi bom agora ficou diferente não explica com clareza", "d": "2026-04-18", "v": "1.87.0", "th": "Outros"}, {"r": 1.0, "t": "Atualizou e ficou horrendo. Funcionalidade zero. Mania de transformar tudo em chat que irrita.", "d": "2026-04-18", "v": "1.87.0", "th": "Atualização"}, {"r": 1.0, "t": "péssimo não consigo localizar processo por nome", "d": "2026-04-19", "v": "1.87.0", "th": "Processo"}, {"r": 1.0, "t": "que atualização péssima foi essa ? não dá pra entender mais nada", "d": "2026-04-19", "v": "", "th": "Atualização"}, {"r": 1.0, "t": "essa última atualização ficou horrível, o app virou um chatbot...", "d": "2026-04-19", "v": "1.87.0", "th": "IA/Chatbot"}, {"r": 1.0, "t": "está pior não dá pra ver nem o número do processo.", "d": "2026-04-20", "v": "1.87.0", "th": "Processo"}, {"r": 5.0, "t": "", "d": "2026-04-20", "v": "1.87.0", "th": "Outros"}, {"r": 1.0, "t": "Atualização péssima", "d": "2026-04-20", "v": "", "th": "Atualização"}, {"r": 1.0, "t": "incluíram uma ia no app que não deixa você ir para outro canto a não ser o que eles querem.", "d": "2026-04-20", "v": "1.87.0", "th": "IA/Chatbot"}, {"r": 5.0, "t": "", "d": "2026-04-20", "v": "", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-04-20", "v": "1.87.0", "th": "Outros"}, {"r": 1.0, "t": "faz algum tempo que eu uso o app,e adorava. mais depois dessa atualização deixou de ser interessante o app,agora não dar mais para pesquisar pessoas aleatórias,só com o nome do processo. vocês sabiam que tem muitas mulheres que se livram de homens \"ruins\" por conta que o Jusbrasil,mostrava se tinha algum processo de agressão ou homicídio,agora não tem mais como saber, porque pedi o número do processo e não dar pra saber nem se a pessoa tem um processo imagine o número. atrasou nossa vida 👎", "d": "2026-04-20", "v": "1.87.0", "th": "Atualização"}, {"r": 1.0, "t": "", "d": "2026-04-20", "v": "1.87.0", "th": "Outros"}, {"r": 5.0, "t": "muito obrigado serviço bam fácil de entender", "d": "2026-04-20", "v": "1.87.0", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-04-20", "v": "1.31.0", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-04-21", "v": "1.87.0", "th": "Outros"}, {"r": 4.0, "t": "", "d": "2026-04-21", "v": "", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-04-21", "v": "1.87.0", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-04-21", "v": "1.87.0", "th": "Outros"}, {"r": 1.0, "t": "", "d": "2026-04-21", "v": "1.87.0", "th": "Outros"}, {"r": 1.0, "t": "tinha o app instalado e conseguia ,ver meu processo rapidamente Agora ,não reconhece meus dados", "d": "2026-04-21", "v": "1.87.0", "th": "Processo"}, {"r": 1.0, "t": "NÃO instalem nem assinem o JusBrasil nem o Escritório Online. Por duas vezes expiraram minha assinatura bem antes do prazo terminar. E para ter acesso aos processos novamente, estavam me cobrando uma nova assinatura. DECEPCIONADO!!!", "d": "2026-04-21", "v": "1.87.0", "th": "Cobrança"}, {"r": 5.0, "t": "", "d": "2026-04-21", "v": "1.87.0", "th": "Outros"}, {"r": 2.0, "t": "não entra nos processos horríveis o sistema esta bugado.", "d": "2026-04-21", "v": "1.87.0", "th": "Bug/Erro"}, {"r": 1.0, "t": "serve pra mais nada, atualização péssima, tudo relacionado a justiça tem piorado, um tiro no pé essa última atualização, desinstalando", "d": "2026-04-15", "v": "1.29.0", "th": "Atualização"}, {"r": 5.0, "t": "o aplicativo é bastante intuitivo muito bom superou as expectativas", "d": "2026-04-22", "v": "1.87.0", "th": "Outros"}, {"r": 5.0, "t": "ficou ótimo! parabéns.", "d": "2026-04-22", "v": "1.87.0", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-04-22", "v": "", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-04-23", "v": "1.87.0", "th": "Outros"}, {"r": 1.0, "t": "estão debitando 29.90 no meu cartão e não consigo cancelar já mandei e-mail ninguém da minima atenção zero não tenho condições de ficar pagando está assinatura não sou advogado não sou nada", "d": "2026-04-23", "v": "1.87.0", "th": "Cancelamento"}, {"r": 5.0, "t": "", "d": "2026-04-23", "v": "1.87.0", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-04-23", "v": "1.87.0", "th": "Outros"}, {"r": 4.0, "t": "Depois da atualização ficou totalmente ruim, antes tinha a opção dar uma atualizada, agora não.", "d": "2022-08-01", "v": "1.87.0", "th": "Atualização"}, {"r": 5.0, "t": "", "d": "2026-04-23", "v": "1.87.0", "th": "Outros"}, {"r": 5.0, "t": "top demas.", "d": "2026-04-23", "v": "1.87.0", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-04-23", "v": "1.87.0", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-04-23", "v": "1.87.0", "th": "Outros"}, {"r": 1.0, "t": "ficou péssimo esse jus para você. Era otimo, pq mexeram? só acompanho pelo e-mail agora pois o app ficou horrivel", "d": "2026-04-24", "v": "1.87.0", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-04-24", "v": "1.87.0", "th": "Outros"}, {"r": 4.0, "t": "já foi muito bom,conseguia acompanhar meus processos numa boa,por nome ou número de CPF,depois da última atualização,o aplicativo pede o número do processo e nem sempre sabemos, vou aguardar e continuar com o aplicativo, já me foi muito útil.", "d": "2026-04-22", "v": "1.87.0", "th": "Atualização"}, {"r": 5.0, "t": "", "d": "2026-04-24", "v": "", "th": "Outros"}, {"r": 4.0, "t": "", "d": "2026-04-24", "v": "1.87.0", "th": "Outros"}, {"r": 1.0, "t": "Depois Que Atualizou, Ficou Péssimo", "d": "2026-04-24", "v": "", "th": "Atualização"}, {"r": 5.0, "t": "", "d": "2026-04-25", "v": "", "th": "Outros"}, {"r": 1.0, "t": "pouco util. tudo é chat. melhor se fosse igual ao site", "d": "2026-04-25", "v": "", "th": "Outros"}, {"r": 3.0, "t": "pago um valor por mês para consultar processos, porém qdo quero excluir não abre opção .Fica querendo aumentar o valor mensal", "d": "2026-04-25", "v": "1.87.0", "th": "Bug/Erro"}, {"r": 5.0, "t": "muito esse aplicativo eu recomendo", "d": "2026-04-26", "v": "1.87.0", "th": "Outros"}, {"r": 1.0, "t": "não está mais funcionando.", "d": "2026-04-26", "v": "", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-04-26", "v": "1.87.0", "th": "Outros"}, {"r": 3.0, "t": "essa nova versão está ruim demais", "d": "2026-04-26", "v": "1.87.0", "th": "Atualização"}, {"r": 5.0, "t": "só não tenho senha para entrar", "d": "2026-04-26", "v": "1.87.0", "th": "Login/Acesso"}, {"r": 5.0, "t": "", "d": "2026-04-27", "v": "1.87.0", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-04-27", "v": "1.87.0", "th": "Outros"}, {"r": 1.0, "t": "A última atualização ficou um lixo, destruiu o app, só continuo pagando ainda pq preciso dele, infelizmente", "d": "2026-04-27", "v": "1.87.0", "th": "Atualização"}, {"r": 1.0, "t": "", "d": "2026-04-27", "v": "1.87.0", "th": "Outros"}, {"r": 1.0, "t": "essa nova atualização está horrível. não consigo ter acesso ao processo direito mais e nem existe a opção de atualizar o processo. que atualização horrível", "d": "2026-04-27", "v": "1.96.0", "th": "Atualização"}, {"r": 1.0, "t": "nao consigo fazer o pagamento da assinatura. Já segui todos os passos e o cartão não altera e sempre volta pra tela anterior.", "d": "2026-04-27", "v": "1.96.0", "th": "Outros"}, {"r": 5.0, "t": "Muito útil , todos os brasileiros deveriam atender a usar esse app , tenho acesso aos meus processos ..Fora outros benefícios", "d": "2026-04-28", "v": "1.87.0", "th": "Login/Acesso"}, {"r": 1.0, "t": "depois de atualizações ficou ruim sem contar que te pede assinaturas antes de terminar o mês", "d": "2026-04-28", "v": "", "th": "Atualização"}, {"r": 3.0, "t": "", "d": "2026-04-28", "v": "", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-04-28", "v": "1.96.0", "th": "Outros"}, {"r": 3.0, "t": "", "d": "2026-04-28", "v": "1.96.0", "th": "Outros"}, {"r": 1.0, "t": "Estou tentando o reembolso, como faço pra conseguir por gentileza? pois renovaram antes do dia então quero o cancelamento e reembolso .", "d": "2026-04-28", "v": "1.87.0", "th": "Cancelamento"}, {"r": 2.0, "t": "", "d": "2026-04-28", "v": "1.87.0", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-04-28", "v": "1.96.0", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-04-29", "v": "1.96.0", "th": "Outros"}, {"r": 5.0, "t": "Excelente", "d": "2026-04-29", "v": "1.96.0", "th": "Outros"}, {"r": 1.0, "t": "ficou péssimo só com IA interpretando o processo! vou apagar não serve de nada!", "d": "2026-04-29", "v": "1.96.0", "th": "IA/Chatbot"}, {"r": 3.0, "t": "essa nova atualização ficou ruim pois antes poderíamos pesquisar o processo pelo da pessoa agora só com o número do processo, ficou ruim de mas invés de evoluir estar regredindo o aplicativo.", "d": "2026-04-29", "v": "1.96.0", "th": "Atualização"}, {"r": 5.0, "t": "", "d": "2026-04-29", "v": "", "th": "Outros"}, {"r": 1.0, "t": "depois da atualização do aplicativo ficou muito ruim de acessar", "d": "2026-04-29", "v": "", "th": "Atualização"}, {"r": 5.0, "t": "", "d": "2026-04-29", "v": "1.96.0", "th": "Outros"}, {"r": 5.0, "t": "muita praticidade para se acompanhar o processo muito bom", "d": "2026-04-29", "v": "1.96.0", "th": "Processo"}, {"r": 5.0, "t": "Eu utilizava no início onde era gratuito não tenho utilizado após serem cobrado taxas para verificar o andamento de processos.", "d": "2026-04-29", "v": "", "th": "Cobrança"}, {"r": 1.0, "t": "Com essa nova atualização ficou péssimo, não mostra mais a atualização recente, tenho processo de movimentação nesse ano e não mostra , somente mostra o até o ano passado. Tive que usar outro app para realizar a consulta.", "d": "2025-06-30", "v": "1.96.0", "th": "Atualização"}, {"r": 5.0, "t": "", "d": "2026-04-29", "v": "1.96.0", "th": "Outros"}, {"r": 5.0, "t": "muitíssimo explicado.", "d": "2026-04-29", "v": "1.96.0", "th": "Outros"}, {"r": 1.0, "t": "Ficou péssimo após a atualização.", "d": "2026-04-30", "v": "1.96.0", "th": "Atualização"}, {"r": 1.0, "t": "o aplicativo já foi bom. hoje pra verificar algo tem que ter número de processo só o nome não basta ! odiei essa nova atualização", "d": "2026-04-30", "v": "", "th": "Atualização"}, {"r": 1.0, "t": "", "d": "2026-04-30", "v": "1.96.0", "th": "Outros"}, {"r": 3.0, "t": "", "d": "2026-04-30", "v": "1.96.0", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-04-30", "v": "1.96.0", "th": "Outros"}, {"r": 1.0, "t": "", "d": "2026-04-30", "v": "1.96.0", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-04-30", "v": "1.87.0", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-04-30", "v": "1.96.0", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-04-30", "v": "1.96.0", "th": "Outros"}, {"r": 5.0, "t": "Excelente App", "d": "2026-04-30", "v": "1.31.0", "th": "Outros"}, {"r": 5.0, "t": "show de aplicativo", "d": "2026-05-01", "v": "1.96.0", "th": "Outros"}, {"r": 2.0, "t": "É muito básico e por isso tem muito que melhorar.", "d": "2026-05-01", "v": "", "th": "Outros"}, {"r": 5.0, "t": "ótimo aplicativo, estava pagando pra ficar bem atualizado , cancelei e permaneci no básico por enquanto , mesmo assim está me atendendo de forma necessária, porém com um pouquinho de atraso , mas de acordo com meu advogado . obrigado e parabéns aos desenvolvedores.", "d": "2026-05-01", "v": "1.96.0", "th": "Atualização"}, {"r": 1.0, "t": "BOM DIA. ESTOU A QUASE 3 ANOS COM UM PROCESSO MEU AO QUAL VENHO SEGUINDO POR AQUI. PAGO TODOS OS MESES E ESSE MES EU NAO CONSIGO ENTRAR NO MEU PROCESSO PARA VER COMO ESTA O ANDAMENTO. NAO ABRE SO ABRE A PAGINA PARA PAGAR FAZER O PLANO DE 39,90. MAS EU JA TENHO O PLANO E JA PAGUEI. PODEM VER O QUE ESTA ACONTECENDO POR FAVOR. GRATA", "d": "2026-05-02", "v": "1.96.0", "th": "Bug/Erro"}, {"r": 5.0, "t": "", "d": "2026-05-01", "v": "", "th": "Outros"}, {"r": 1.0, "t": "Experiência horrível. Negam informações. Racionam. Quando assinei sumiram documentos publicados.", "d": "2026-05-02", "v": "1.96.0", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-05-03", "v": "1.96.0", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-05-03", "v": "", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-05-03", "v": "1.96.0", "th": "Outros"}, {"r": 1.0, "t": "depois da atualizacao aplicativo ficou muito ruim ...antes era melhor.....", "d": "2026-05-04", "v": "1.96.0", "th": "Atualização"}, {"r": 1.0, "t": "Conseguiram estragar um app espetacular apenas para entrar no hype de IA. Totalmente desnecessário. Parabéns aos envolvidos.", "d": "2026-05-04", "v": "1.96.0", "th": "Login/Acesso"}, {"r": 5.0, "t": "", "d": "2026-05-04", "v": "1.96.0", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-05-04", "v": "", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-05-04", "v": "", "th": "Outros"}, {"r": 1.0, "t": "não consegui acessar", "d": "2026-05-04", "v": "1.96.0", "th": "Outros"}, {"r": 1.0, "t": "ridículo essa ia", "d": "2026-05-05", "v": "1.96.0", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-05-05", "v": "1.96.0", "th": "Outros"}, {"r": 1.0, "t": "nova atualização não foi boa, podíamos ver processos pelo nome da pessoa, agora só com o número do processo, o aplicativo tá regredindo", "d": "2026-05-05", "v": "", "th": "Atualização"}, {"r": 5.0, "t": "", "d": "2026-05-06", "v": "", "th": "Outros"}, {"r": 5.0, "t": "bacana demais", "d": "2026-05-06", "v": "1.96.0", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-05-06", "v": "1.96.0", "th": "Outros"}, {"r": 5.0, "t": "Estou com as minhas obrigações em dia!!", "d": "2026-05-07", "v": "1.96.0", "th": "Outros"}, {"r": 5.0, "t": "muito bom atendeu minha dúvidad", "d": "2026-05-07", "v": "1.96.0", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-05-07", "v": "1.96.0", "th": "Outros"}, {"r": 1.0, "t": "O aplicativo ficou péssimo com essa implementação de resposta de inteligência artificial, preferia a interface antiga, quero meu dinheiro de volta", "d": "2026-05-07", "v": "1.96.0", "th": "IA/Chatbot"}, {"r": 5.0, "t": "", "d": "2026-05-07", "v": "1.96.0", "th": "Outros"}, {"r": 1.0, "t": "Era excelente, agora sinceramente perderam a noção as notícias do seu processo sempre atrasadas, tudo bem que a culpa é da justiça lenta e precária desse país, as previsões de solução são sempre erradas e pra menos, e o pior vem agora simplesmente duplicaram o valor da mensalidade o que não condiz com a realidade atual do país, ficar pagando o dobro pelas mesmas informações vc recebe recado atualização no seu processo é a mesma coisa, as inf. que temos do seu processo permanecem as mesmas.", "d": "2026-05-08", "v": "1.96.0", "th": "Atualização"}, {"r": 1.0, "t": "por favor voltem a ser como antes", "d": "2026-05-08", "v": "1.96.0", "th": "Outros"}, {"r": 3.0, "t": "início de atendimento : bom mais infelizmente não se dá continuidade,então deixa bastante a desejar😥", "d": "2026-05-08", "v": "1.96.0", "th": "Outros"}, {"r": 3.0, "t": "Boa! mas não se paga com cartão de débito; e aí não é culpa do aplicativo, mas estou cansado de errar login, senhas, etc... sou PCMG há mais de 25 anos e tive minha aposentadoria cassada injustamente! estou muito cansado; sofri um infarto dia 29/04/2026, por, provavelmente, stress e ansiedade...encerro agradecendo vocês: obrigado!@", "d": "2026-05-08", "v": "", "th": "Bug/Erro"}, {"r": 5.0, "t": "ótimo aplicativo rapidez/praticidade na palma da mão.", "d": "2026-05-09", "v": "1.96.0", "th": "Outros"}, {"r": 1.0, "t": "após atualização ficou orrivel", "d": "2026-05-09", "v": "1.96.0", "th": "Atualização"}, {"r": 1.0, "t": "", "d": "2026-05-09", "v": "1.96.0", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-05-09", "v": "", "th": "Outros"}, {"r": 5.0, "t": "", "d": "2026-05-09", "v": "1.96.0", "th": "Outros"}];
+const ADATA = [{"r": 1.0, "t": "A nova atualização não permite mais a busca por palavras/nomes, somente via número do processo. Dificuldade imposta pela plataforma apenas objetivando VENDER planos. Péssimo!", "ti": "Nova atualização TERRÍVEL", "d": "2026-05-05", "v": "v1.85.0", "n": "IagoFab", "th": "Atualização"}, {"r": 1.0, "t": "Odiei a nova atualização com ia sem graça gostava na antiga versão", "ti": "Atualização horrível", "d": "2026-05-02", "v": "v1.85.0", "n": "Joicymeire", "th": "IA/Chatbot"}, {"r": 1.0, "t": "Já era bem limitada as informações no plano de 39 reais, agora não dá opção de procurar processos pelo nome das pessoas. Porque tiraram a opção de pesquisa pelos nomes? Só deixaram como opção de pesquisa pelo número do processo, como diabos eu vou saber?? Vou cancelar, decepcionante", "ti": "Oque aconteceu com esse aplicativo?", "d": "2026-04-30", "v": "v1.85.0", "n": "DanKoeh", "th": "Cancelamento"}, {"r": 2.0, "t": "Todos os aplicativos que lançam para sociedade ter praticidade vem alguém almadiçoado pra estragar.. o aplicativo era perfeito vc colocava seu nome completo e seu cpf ou cnpj e puxava tudo agora transformaram o aplicativo em I.A igual a um chat gpt pessimo", "ti": "Pessimo nova atualização", "d": "2026-04-30", "v": "v1.85.0", "n": "hiago revoltado dragon city", "th": "IA/Chatbot"}, {"r": 1.0, "t": "Era mais intuitivo, tinha linha do tempo do processo e documentos. Agora ficou horrível. Só tem IA e interpretação. Voltem ao que era.", "ti": "Nova atualização horrível", "d": "2026-04-30", "v": "v1.85.0", "n": "Alexfvar", "th": "IA/Chatbot"}, {"r": 1.0, "t": "Quero voltar para a versão anterior, ou não assinarei mais o app", "ti": "Nova versão: horrível", "d": "2026-04-30", "v": "v1.85.0", "n": "naac2", "th": "Outros"}, {"r": 1.0, "t": "O que ocorreu? Só consigo buscar com o número do processo.", "ti": "Sumiu o campo de busca por nome", "d": "2026-04-29", "v": "v1.85.0", "n": "Fbezera", "th": "Processo"}, {"r": 1.0, "t": "Tem que ficar abrindo pelo chatGPT, pedindo link, aí consigo entrar, mas se baixar o aplicativo, não consigo acesso pelo pro ( que eu pago caro ) aplicativo do acesso “jus para vc “ péssimo", "ti": "Aplicativo não funciona", "d": "2026-04-29", "v": "v1.85.0", "n": "Milionaria2018R", "th": "IA/Chatbot"}, {"r": 1.0, "t": "Depois dessa última atualização ficou horrível, não consigo mais acessar os documentos do meu processo.", "ti": "Regrediu depois da atualização", "d": "2026-04-28", "v": "v1.85.0", "n": "Pedro Bastos Santos", "th": "Atualização"}, {"r": 1.0, "t": "Que atualização com IA foi essa? Virou um chat com IA!!!! Agora não da mais para pesquisar com CPF ou nome, somente com o numero do processo e não da mais para ver de forma simples o andamento do processo!!! Ficou pessimo, por favor voltem para versão anterior, era bem mais simples e visualmente melhor de entender. Está terrível com essa IA.", "ti": "Perdeu funcionalidade", "d": "2026-04-27", "v": "v1.85.0", "n": "Eymeem", "th": "IA/Chatbot"}, {"r": 1.0, "t": "Pessoal, revertam para o layout original, está inutilizável o app. Estava ótimo antes.", "ti": "Layout horrível", "d": "2026-04-27", "v": "v1.85.0", "n": "pavelego667", "th": "Outros"}, {"r": 1.0, "t": "Perdeu toda funcionalidade! Um absurdo! Beira o amadorismo e a falta de discernimento por parte de quem desenvolveu essa atualização! Já cancelei minha assinatura! Até trocar as partes envolvidas no processo, a I.A trocou ao fazer o “resumo”. Fico pensando o que faz alguém que tem uma das melhores ferramentas de pesquisa judiciais do País, acabar com o próprio negócio, transformado-o nesse lixo.", "ti": "Atualização acabou com o App", "d": "2026-04-26", "v": "v1.85.0", "n": "MMMSCHUBERT", "th": "IA/Chatbot"}, {"r": 1.0, "t": "Acabaram com o aplicativo", "ti": "Horrível", "d": "2026-04-25", "v": "v1.85.0", "n": "Gustavo.027", "th": "Outros"}, {"r": 1.0, "t": "O que fizeram beira a crime. Por que colocar IA nisso? Antes a consulta era fácil e rápida, era só clicar, agora tem que ficar “conversando” pra conseguir informação. Pelo amor de deus, estragaram o app.", "ti": "Última atualização deixou o app inviável de usar", "d": "2026-04-25", "v": "v1.85.0", "n": "Robson FS", "th": "IA/Chatbot"}, {"r": 1.0, "t": "A versão anterior é bem melhor no app, essa versão atual no app não é boa", "ti": "Versão ruim para app", "d": "2026-04-23", "v": "v1.85.0", "n": "Erlan Ribeiro", "th": "Outros"}, {"r": 1.0, "t": "Nova versão do app perdeu funcionalidades importantes como busca de processos por nome, cpf e cnpj, análise de linha do tempo… Se tornou um chat de i.a, sem grande valia. O valor do app era acompanhar o andamento dos processos e consultas com clareza e agilidade, não uma consultoria de i.a pra analisar meus processos.", "ti": "Nova versão péssima", "d": "2026-04-21", "v": "v1.85.0", "n": "francis123h", "th": "IA/Chatbot"}, {"r": 1.0, "t": "Descontou do meu cartão e não liberou acesso ao app. Ninguém resolve e eu perdi meu dinheiro", "ti": "Resolver problema", "d": "2026-04-14", "v": "v1.29.0", "n": "Mottah vn", "th": "Login/Acesso"}, {"r": 1.0, "t": "O aplicativo cobra assinatura e não me dá acesso a versão premium. Só fica rodando após descontar do meu cartão. Não recomendo. Não baixem e não assinem. É um app de golpe. Pedi reembolso e a Apple negou!", "ti": "Cobra $ e não entrega versão premium", "d": "2026-04-13", "v": "v1.29.0", "n": "darlan.ds", "th": "Cobrança"}];
+const GWORDS = [["processo", 27], ["atualização", 25], ["ficou", 24], ["aplicativo", 18], ["agora", 13], ["péssimo", 12], ["assinatura", 9], ["nova", 9], ["nome", 8], ["ruim", 8], ["número", 8], ["tenho", 7], ["horrível", 7], ["consigo", 7], ["processos", 7], ["abre", 6], ["nada", 6], ["cancelamento", 5], ["ótimo", 5], ["pago", 5], ["cartão", 5], ["acompanhar", 5], ["pagando", 5], ["tudo", 5], ["última", 5], ["cancelar", 4], ["assim", 4], ["ficar", 4], ["entrar", 4], ["cobrança", 4], ["jusbrasil", 4], ["então", 4], ["quero", 4], ["valor", 4], ["acesso", 4], ["parabéns", 4], ["mostra", 4], ["anos", 3], ["vezes", 3], ["melhor", 3], ["mesmas", 3], ["informações", 3], ["pagar", 3], ["pior", 3], ["zero", 3], ["outros", 3], ["dinheiro", 3], ["menos", 3], ["útil", 3], ["qual", 3], ["você", 3], ["vocês", 3], ["atualizou", 3], ["péssima", 3], ["pessoa", 3], ["obrigado", 3], ["opção", 3], ["excelente", 3], ["após", 3], ["login", 2]];
+const AWORDS = [["processo", 8], ["versão", 7], ["aplicativo", 6], ["atualização", 5], ["agora", 5], ["processos", 4], ["nome", 4], ["consigo", 4], ["acesso", 4], ["nova", 3], ["número", 3], ["opção", 3], ["pesquisa", 3], ["chat", 3], ["ficou", 3], ["anterior", 3], ["busca", 2], ["nomes", 2], ["somente", 2], ["péssimo", 2], ["alguém", 2], ["cnpj", 2], ["pessimo", 2], ["linha", 2], ["tempo", 2], ["documentos", 2], ["horrível", 2], ["voltem", 2], ["ficar", 2], ["simples", 2], ["andamento", 2], ["melhor", 2], ["perdeu", 2], ["beira", 2], ["assinatura", 2], ["cartão", 2], ["permite", 1], ["palavras", 1], ["dificuldade", 1], ["imposta", 1]];
+
+const TC = {'IA/Chatbot':'#7C3AED','Atualização':'#D97706','Cancelamento':'#DC2626','Cobrança':'#B91C1C','Busca por nome':'#2563EB','Bug/Erro':'#EA580C','Login/Acesso':'#8B5CF6','Processo':'#059669','Outros':'#6B7280'};
+
+// Platform scores (editable by user)
+let platformScores = {google: null, apple: null};
+
+// ══════════ STATE ══════════
+let store='google', preset='all', cFrom=null, cTo=null, sent='all', shown=8;
+let donutI=null, tlI=null, vI=null;
+
+// ══════════ HELPERS ══════════
+const pd = s => s ? new Date(s+'T00:00:00') : null;
+const fd = s => { if(!s)return''; const[y,m,d]=s.split('-'); return `${d}/${m}/${y}`; };
+const stars = n => '★'.repeat(Math.round(n))+'☆'.repeat(5-Math.round(n));
+const sntC = r => r>=4?'pos':r===3?'neu':'neg';
+
+function getD(){
+  const raw=store==='google'?GDATA:ADATA, now=new Date('2026-05-13');
+  return raw.filter(d=>{
+    if(!d.d) return preset==='all';
+    const dt=pd(d.d);
+    if(preset==='7d'){const c=new Date(now);c.setDate(c.getDate()-7);return dt>=c;}
+    if(preset==='month') return d.d.startsWith('2026-05');
+    if(preset==='custom'&&cFrom&&cTo) return dt>=pd(cFrom)&&dt<=pd(cTo);
+    return true;
+  });
+}
+
+// ══════════ KPI ══════════
+function renderKPI(data){
+  const r=data.filter(d=>d.r);
+  const avg=r.length?r.reduce((a,b)=>a+b.r,0)/r.length:0;
+  const neg=r.filter(d=>d.r<=2).length, pos=r.filter(d=>d.r>=4).length, neu=r.filter(d=>d.r===3).length;
+  const txt=data.filter(d=>d.t&&d.t.trim().length>2).length;
+  const np=r.length?Math.round(neg/r.length*100):0, pp=r.length?Math.round(pos/r.length*100):0;
+  const cards=[
+    {ico:'📋',cls:'g',cc:'cg',v:r.length,l:'Total de Avaliações',tag:store==='google'?'Play Store':'App Store',tc:'tag-i'},
+    {ico:'⭐',cls:'a',cc:'ca',v:avg.toFixed(2)+'★',l:'Nota Média',tag:avg<3?'Crítico':avg<4?'Regular':'Positivo',tc:avg<3?'tag-n':avg<4?'tag-u':'tag-p'},
+    {ico:'👎',cls:'r',cc:'cr',v:neg,l:'Avaliações 1–2★',tag:np+'% do total',tc:'tag-n'},
+    {ico:'👍',cls:'g',cc:'cg',v:pos,l:'Avaliações 4–5★',tag:pp+'% do total',tc:'tag-p'},
+    {ico:'💬',cls:'b',cc:'cb',v:txt,l:'Com Comentário Escrito',tag:neu+' neutros',tc:'tag-u'},
+  ];
+  document.getElementById('krow').innerHTML=cards.map(c=>`<div class="kcard ${c.cc}"><div class="kico ${c.cls}">${c.ico}</div><div><div class="kv">${c.v}</div><div class="kl">${c.l}</div><div class="ktag ${c.tc}">${c.tag}</div></div></div>`).join('');
+}
+
+// ══════════ RATING BARS ══════════
+function renderRating(data){
+  const r=data.filter(d=>d.r), dist={1:0,2:0,3:0,4:0,5:0};
+  r.forEach(d=>dist[Math.round(d.r)]++);
+  const max=Math.max(...Object.values(dist))||1, tot=r.length||1;
+  const cols={5:'#16A34A',4:'#22C55E',3:'#D97706',2:'#F97316',1:'#DC2626'};
+  document.getElementById('rsub').textContent=`${tot} avaliações no período`;
+  document.getElementById('rbars').innerHTML=[5,4,3,2,1].map(s=>{
+    const c=dist[s],pct=Math.round(c/tot*100),w=Math.round(c/max*100);
+    return`<div class="rrow"><div class="rn">${s}</div><div class="rs">${stars(s)}</div><div class="rtr"><div class="rfi" style="width:${w}%;background:${cols[s]}"><span class="rc">${c||''}</span></div></div><div class="rp">${pct}%</div></div>`;
+  }).join('');
+}
+
+// ══════════ PLATFORM SCORE (editable) ══════════
+function renderPlatformScore(){
+  const el = document.getElementById('platformScore');
+  const isG = store==='google';
+  const val = platformScores[store];
+  const displayVal = val !== null ? val : '—';
+  const otherStore = isG ? 'apple' : 'google';
+  const otherVal = platformScores[otherStore];
+  const otherDisplay = otherVal !== null ? otherVal : '—';
+
+  el.innerHTML = `
+    <div class="pscore" title="Clique no número para editar — busque em Google Play Console > Classificação padrão do Google Play" onclick="editScore('${store}')">
+      <span class="pscore-icon">${isG?'▶':''}</span>
+      <div>
+        <div class="pscore-label">${isG?'Play Store':'App Store'} (oficial)</div>
+        <input class="pscore-val editable" id="scoreInput_${store}" value="${displayVal}" 
+          onblur="saveScore('${store}')" onkeydown="if(event.key==='Enter')saveScore('${store}')"
+          onclick="event.stopPropagation()" placeholder="0.0" style="width:42px">
+        <div class="pscore-edit-hint">✏️ clique para editar</div>
+      </div>
+    </div>
+    <div class="pscore" title="Nota da outra plataforma" onclick="editScore('${otherStore}')">
+      <span class="pscore-icon">${isG?'':'▶'}</span>
+      <div>
+        <div class="pscore-label">${isG?'App Store':'Play Store'} (oficial)</div>
+        <input class="pscore-val editable" id="scoreInput_${otherStore}" value="${otherDisplay}" 
+          onblur="saveScore('${otherStore}')" onkeydown="if(event.key==='Enter')saveScore('${otherStore}')"
+          onclick="event.stopPropagation()" placeholder="0.0" style="width:42px">
+        <div class="pscore-edit-hint">✏️ clique para editar</div>
+      </div>
+    </div>`;
+}
+
+function editScore(s){
+  const inp = document.getElementById('scoreInput_'+s);
+  if(inp){ inp.focus(); inp.select(); }
+}
+function saveScore(s){
+  const inp = document.getElementById('scoreInput_'+s);
+  if(!inp) return;
+  const v = parseFloat(inp.value.replace(',','.'));
+  if(!isNaN(v) && v>=0 && v<=5){
+    platformScores[s] = v.toFixed(1);
+    inp.value = platformScores[s];
+  } else {
+    inp.value = platformScores[s] !== null ? platformScores[s] : '—';
+  }
+}
+
+// ══════════ DONUT ══════════
+function renderDonut(data){
+  const r=data.filter(d=>d.r);
+  const pos=r.filter(d=>d.r>=4).length, neu=r.filter(d=>d.r===3).length, neg=r.filter(d=>d.r<=2).length;
+  const avg=r.length?(r.reduce((a,b)=>a+b.r,0)/r.length).toFixed(1):'—';
+  document.getElementById('dav').textContent=avg+(avg!=='—'?'★':'');
+  const ctx=document.getElementById('donutChart').getContext('2d');
+  if(donutI)donutI.destroy();
+  donutI=new Chart(ctx,{type:'doughnut',data:{labels:['Positivo','Neutro','Negativo'],datasets:[{data:[pos,neu,neg],backgroundColor:['#16A34A','#D97706','#DC2626'],borderWidth:0,hoverOffset:3}]},options:{responsive:false,cutout:'70%',plugins:{legend:{display:false}}}});
+  const tot=r.length||1;
+  document.getElementById('dlegs').innerHTML=[
+    {l:'Positivo (4–5★)',v:pos,c:'#16A34A'},{l:'Neutro (3★)',v:neu,c:'#D97706'},{l:'Negativo (1–2★)',v:neg,c:'#DC2626'}
+  ].map(i=>`<div class="dleg"><div class="ddot" style="background:${i.c}"></div><div><div class="dll">${i.l}</div><div><span class="dlv">${i.v}</span> <span class="dlp">(${Math.round(i.v/tot*100)}%)</span></div></div></div>`).join('');
+}
+
+// ══════════ TIMELINE ══════════
+function renderTimeline(data){
+  const byD={};
+  data.filter(d=>d.d&&d.r).forEach(d=>{
+    if(!byD[d.d])byD[d.d]={pos:0,neu:0,neg:0,sum:0,cnt:0};
+    if(d.r>=4)byD[d.d].pos++; else if(d.r===3)byD[d.d].neu++; else byD[d.d].neg++;
+    byD[d.d].sum+=d.r; byD[d.d].cnt++;
+  });
+  const dates=Object.keys(byD).sort();
+  const labs=dates.map(d=>{const[,m,dd]=d.split('-');return`${dd}/${m}`;});
+  const avgs=dates.map(d=>+(byD[d].sum/byD[d].cnt).toFixed(2));
+  const ac=store==='google'?'#006B3E':'#1967D2';
+  document.getElementById('tlsub').textContent=`${dates.length} dias · ${data.filter(d=>d.d&&d.r).length} avaliações total`;
+  document.getElementById('tlleg').innerHTML=`<div class="li"><div class="lsq" style="background:#16A34A"></div>Positivos</div><div class="li"><div class="lsq" style="background:#D97706"></div>Neutros</div><div class="li"><div class="lsq" style="background:#DC2626"></div>Negativos</div><div class="li"><div class="lln" style="background:${ac}"></div>Nota média</div>`;
+  const ctx=document.getElementById('tlchart').getContext('2d');
+  if(tlI)tlI.destroy();
+  tlI=new Chart(ctx,{type:'bar',data:{labels:labs,datasets:[
+    {label:'Positivos',data:dates.map(d=>byD[d].pos),backgroundColor:'rgba(22,163,74,.75)',stack:'s',borderRadius:2,borderSkipped:false},
+    {label:'Neutros',data:dates.map(d=>byD[d].neu),backgroundColor:'rgba(217,119,6,.75)',stack:'s',borderRadius:0,borderSkipped:false},
+    {label:'Negativos',data:dates.map(d=>byD[d].neg),backgroundColor:'rgba(220,38,38,.75)',stack:'s',borderRadius:0,borderSkipped:false},
+    {label:'Nota média',data:avgs,type:'line',yAxisID:'y2',borderColor:ac,borderWidth:2,pointRadius:2.5,pointBackgroundColor:ac,tension:0.4,fill:false}
+  ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},scales:{
+    x:{stacked:true,grid:{display:false},ticks:{font:{size:10},maxRotation:45,autoSkip:true,maxTicksLimit:18}},
+    y:{stacked:true,grid:{color:'rgba(0,0,0,0.04)'},ticks:{font:{size:10},stepSize:1}},
+    y2:{position:'right',min:1,max:5,grid:{display:false},ticks:{font:{size:10},callback:v=>v+'★'}}
+  },plugins:{legend:{display:false}}}});
+}
+
+// ══════════ THEMES ══════════
+function renderThemes(data){
+  const txt=data.filter(d=>d.t&&d.t.trim().length>2), counts={};
+  txt.forEach(d=>{counts[d.th]=(counts[d.th]||0)+1;});
+  const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  const max=sorted.length?sorted[0][1]:1, tot=txt.length||1;
+  document.getElementById('tbars').innerHTML=sorted.length?sorted.map(([th,c])=>{
+    const w=Math.round(c/max*100),pct=Math.round(c/tot*100),col=TC[th]||'#6B7280';
+    return`<div class="trow"><div class="tn">${th}</div><div class="ttr"><div class="tfi" style="width:${w}%;background:${col}"><span class="tc">${c}</span></div></div><div class="tp">${pct}%</div></div>`;
+  }).join(''):'<div style="text-align:center;padding:18px;color:var(--muted)">Sem dados no período</div>';
+}
+
+// ══════════ VERSION ══════════
+function renderVersion(data){
+  const vd={};
+  data.filter(d=>d.v&&d.r).forEach(d=>{if(!vd[d.v])vd[d.v]={sum:0,cnt:0};vd[d.v].sum+=d.r;vd[d.v].cnt++;});
+  const vers=Object.keys(vd).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+  const avgs=vers.map(v=>(vd[v].sum/vd[v].cnt).toFixed(2));
+  document.getElementById('vpills').innerHTML=vers.map(v=>`<span class="vpill">${v} (${vd[v].cnt})</span>`).join('');
+  const ctx=document.getElementById('vchart').getContext('2d');
+  if(vI)vI.destroy();
+  vI=new Chart(ctx,{type:'bar',data:{labels:vers,datasets:[
+    {label:'Nota média',data:avgs,backgroundColor:avgs.map(a=>+a>=4?'rgba(22,163,74,.85)':+a>=3?'rgba(217,119,6,.85)':'rgba(220,38,38,.85)'),borderRadius:5,borderSkipped:false},
+    {label:'Volume',data:vers.map(v=>vd[v].cnt),type:'line',yAxisID:'y2',borderColor:'#9CA3AF',borderWidth:1.5,borderDash:[4,3],pointRadius:3,pointBackgroundColor:'#9CA3AF',tension:0.3,fill:false}
+  ]},options:{responsive:true,maintainAspectRatio:false,scales:{
+    x:{grid:{display:false},ticks:{font:{size:11}}},
+    y:{min:0,max:5,grid:{color:'rgba(0,0,0,0.04)'},ticks:{callback:v=>v+'★',font:{size:10}}},
+    y2:{position:'right',grid:{display:false},ticks:{font:{size:10}}}
+  },plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.datasetIndex===0?`Nota: ${c.parsed.y}★`:`Volume: ${c.parsed.y}`}}}}});
+}
+
+// ══════════ WORD CLOUD ══════════
+function renderWordCloud(data){
+  // Get words based on filtered comments
+  const texts = data.filter(d=>d.t&&d.t.trim().length>2).map(d=>d.t);
+  const STOP = new Set(['para','esta','este','isso','aqui','mais','seus','suas','meus','minhas','pelo','pela','pelos','pelas','numa','numas','você','voce','gente','cada','sendo','ficou','fazer','estar','foram','tenho','tenha','tinha','estava','seria','seria','sobre','entre','antes','depois','agora','quando','porque','então','assim','muito','muita','muitos','muitas','também','ainda','mesmo','pode','podem','posso','deve','devem','todos','todas','todo','toda','outro','outra','outros','outras','algum','alguma','alguns','algumas','nenhum','nenhuma']);
+
+  const freq = {};
+  texts.forEach(t => {
+    const clean = t.toLowerCase().replace(/[^\w\s]/g,' ').replace(/\d+/g,'');
+    clean.split(/\s+/).forEach(w => {
+      if(w.length>=4 && !STOP.has(w)) freq[w]=(freq[w]||0)+1;
+    });
+  });
+
+  // Also use pre-computed words for the current store
+  const baseWords = store==='google' ? GWORDS : AWORDS;
+  baseWords.forEach(([w,c]) => { freq[w] = (freq[w]||0) + Math.round(c*0.5); });
+
+  const sorted = Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,55);
+  if(!sorted.length){ document.getElementById('wordCloud').innerHTML='<div style="color:var(--muted);font-size:13px">Sem comentários no período</div>'; return; }
+
+  const max=sorted[0][1], min=sorted[sorted.length-1][1];
+  const COLORS=['#006B3E','#1E9E5E','#D97706','#DC2626','#2563EB','#7C3AED','#EA580C','#059669','#0891B2','#B91C1C','#1D4ED8','#6D28D9'];
+
+  const container = document.getElementById('wordCloud');
+  document.getElementById('wcsub').textContent=`${texts.length} comentários analisados · ${sorted.length} palavras únicas encontradas`;
+
+  container.innerHTML = sorted.map(([word, cnt], i) => {
+    const ratio = max>min ? (cnt-min)/(max-min) : 0.5;
+    const fontSize = Math.round(11 + ratio*28); // 11px to 39px
+    const opacity = 0.55 + ratio*0.45;
+    const color = COLORS[i % COLORS.length];
+    const weight = fontSize > 22 ? 700 : 600;
+    return `<span class="wword" 
+      style="font-size:${fontSize}px;color:${color};opacity:${opacity};font-weight:${weight}"
+      title="${word}: ${cnt} menções">${word}</span>`;
+  }).join('');
+}
+
+// ══════════ COMMENTS ══════════
+function renderComments(data){
+  let items=data.filter(d=>d.t&&d.t.trim().length>2);
+  if(sent==='neg')items=items.filter(d=>d.r<=2);
+  else if(sent==='pos')items=items.filter(d=>d.r>=4);
+  else if(sent==='neu')items=items.filter(d=>d.r===3);
+  items.sort((a,b)=>(pd(b.d)||0)-(pd(a.d)||0));
+  const sl=items.slice(0,shown);
+  document.getElementById('ccount').textContent=`${items.length} comentário${items.length!==1?'s':''} com texto${sent!=='all'?' · '+(sent==='neg'?'Negativos':sent==='pos'?'Positivos':'Neutros'):''}`;
+  document.getElementById('morebtn').style.display=items.length>shown?'block':'none';
+  if(!sl.length){document.getElementById('cgrid').innerHTML='<div class="emptymsg">Nenhum comentário encontrado neste filtro.</div>';return;}
+  const isA=store==='apple';
+  document.getElementById('cgrid').innerHTML=sl.map(d=>{
+    const s=sntC(d.r), ver=isA?(d.v||''):(d.v?'v'+d.v:''), thc=TC[d.th]||'#6B7280';
+    return`<div class="ccard ${s}">
+      <div class="ctop"><span class="cst">${stars(d.r)}</span>${ver?`<span class="cvr">${ver}</span>`:''}<span class="cdt">${fd(d.d)}</span></div>
+      ${isA&&d.ti?`<div class="ctitle">"${d.ti}"</div>`:''}
+      <div class="ctx">${d.t}</div>
+      ${isA&&d.n?`<div class="cuser">— ${d.n}</div>`:''}
+      <div class="cfoot"><span class="ctheme" style="background:${thc}18;color:${thc}">${d.th}</span><span class="cstore ${store}">${store==='google'?'▶ Play':'🍎 Apple'}</span></div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════ RENDER ══════════
+function render(){
+  const data=getD();
+  renderKPI(data); renderRating(data); renderPlatformScore(); renderDonut(data);
+  renderTimeline(data); renderThemes(data); renderVersion(data);
+  renderWordCloud(data);
+  shown=8; renderComments(data);
+}
+
+function switchStore(s,btn){store=s;shown=8;document.querySelectorAll('.stab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');render();}
+function setPreset(btn,p){preset=p;document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));btn.classList.add('active');if(p!=='custom'){document.getElementById('dateFrom').value='';document.getElementById('dateTo').value='';}render();}
+function applyCustom(){const f=document.getElementById('dateFrom').value,t=document.getElementById('dateTo').value;if(f&&t){cFrom=f;cTo=t;preset='custom';document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));render();}}
+function filterSent(btn,s){sent=s;shown=8;document.querySelectorAll('.sf').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderComments(getD());}
+function showMore(){shown+=8;renderComments(getD());}
+
+render();
+
+
+// ══════════ XLSX UPLOAD ══════════
+function handleXlsxUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const status = document.getElementById('uploadStatus');
+  status.className = 'upload-status show';
+  status.textContent = '⏳ Lendo planilha...';
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = new Uint8Array(e.target.result);
+      // Use SheetJS if available, otherwise fallback message
+      if (typeof XLSX === 'undefined') {
+        // Load SheetJS dynamically
+        const script = document.createElement('script');
+        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+        script.onload = () => processXlsx(data, file.name, status);
+        script.onerror = () => {
+          status.className = 'upload-status show err';
+          status.textContent = '❌ Erro ao carregar biblioteca XLSX';
+        };
+        document.head.appendChild(script);
+      } else {
+        processXlsx(data, file.name, status);
+      }
+    } catch(err) {
+      status.className = 'upload-status show err';
+      status.textContent = '❌ Erro ao ler arquivo';
+    }
+  };
+  reader.readAsArrayBuffer(file);
+  // Reset input so same file can be re-uploaded
+  event.target.value = '';
+}
+
+function processXlsx(data, filename, status) {
+  try {
+    const workbook = XLSX.read(data, {type:'array', cellDates:true});
+    
+    // Detect sheets
+    const sheets = workbook.SheetNames;
+    let googleSheet = null, appleSheet = null;
+    
+    sheets.forEach(name => {
+      const nl = name.toLowerCase();
+      if (nl.includes('google') || nl.includes('play')) googleSheet = name;
+      if (nl.includes('apple') || nl.includes('ios')) appleSheet = name;
+    });
+    
+    // If not found by name, take first two
+    if (!googleSheet && sheets.length > 0) googleSheet = sheets[0];
+    if (!appleSheet && sheets.length > 1) appleSheet = sheets[1];
+    
+    let gCount = 0, aCount = 0;
+    
+    const STOP_WORDS = new Set(['para','esta','este','isso','aqui','mais','seus','suas','meus','minhas','pelo','pela','pelos','pelas','você','voce','gente','tenho','tinha','estava','seria','sobre','entre','antes','depois','agora','quando','porque','então','assim','muito','muita','também','ainda','mesmo','pode','podem','posso','deve','devem','todos','todas','todo','toda','outro','outra']);
+
+    function classifyTheme(text) {
+      if (!text) return 'Outros';
+      const t = text.toLowerCase();
+      if (['chatbot','chat bot','gpt','jus ia',' ia ','i.a','inteligência artificial'].some(w=>t.includes(w))) return 'IA/Chatbot';
+      if (['cancelar','cancelamento','cancela'].some(w=>t.includes(w))) return 'Cancelamento';
+      if (['cobr','cobrança','cobrou','roubo'].some(w=>t.includes(w))) return 'Cobrança';
+      if (['busca por nome','pesquisar por nome','buscar por nome'].some(w=>t.includes(w))) return 'Busca por nome';
+      if (['atuali','atualização','nova versão'].some(w=>t.includes(w))) return 'Atualização';
+      if (['erro','bug','trava','lento','não abre','nao abre','crash'].some(w=>t.includes(w))) return 'Bug/Erro';
+      if (['login','acesso','senha','entrar'].some(w=>t.includes(w))) return 'Login/Acesso';
+      if (['processo','acompanhar','andamento'].some(w=>t.includes(w))) return 'Processo';
+      return 'Outros';
+    }
+
+    function parseSheetToData(sheetName, isApple) {
+      const ws = workbook.Sheets[sheetName];
+      if (!ws) return [];
+      const rows = XLSX.utils.sheet_to_json(ws, {header:1, defval:''});
+      if (rows.length < 2) return [];
+      
+      const result = [];
+      for (let i = 1; i < rows.length; i++) {
+        const row = rows[i];
+        if (!row || row.every(c => c === '' || c === null || c === undefined)) continue;
+        
+        if (isApple) {
+          // Apple: date(0), title(1), text(2), rating(3), name(4), version(5)
+          const rating = parseFloat(row[3]);
+          if (isNaN(rating)) continue;
+          const text = String(row[2] || '').trim();
+          const dateVal = row[0];
+          let dateStr = '';
+          if (dateVal instanceof Date) dateStr = dateVal.toISOString().slice(0,10);
+          else if (typeof dateVal === 'string') dateStr = dateVal.slice(0,10);
+          result.push({
+            r: rating,
+            t: text && !['sem avaliação','none','nan'].includes(text.toLowerCase()) ? text.slice(0,200) : '',
+            ti: String(row[1] || '').trim(),
+            d: dateStr,
+            v: String(row[5] || '').replace('Versão ','v').replace(' — Brasil','').trim(),
+            n: String(row[4] || '').trim(),
+            th: classifyTheme(text)
+          });
+        } else {
+          // Google: ..., version(2), ..., device(4), date(5), rating(6), ..., text(8)
+          const rating = parseFloat(row[6]);
+          if (isNaN(rating)) continue;
+          const text = String(row[8] || '').trim();
+          const dateVal = row[5];
+          let dateStr = '';
+          if (dateVal instanceof Date) dateStr = dateVal.toISOString().slice(0,10);
+          else if (typeof dateVal === 'string') dateStr = dateVal.slice(0,10);
+          result.push({
+            r: rating,
+            t: text && !['sem avaliação','none','nan'].includes(text.toLowerCase()) ? text.slice(0,200) : '',
+            d: dateStr,
+            v: String(row[2] || '').trim(),
+            dv: String(row[4] || '').trim(),
+            th: classifyTheme(text)
+          });
+        }
+      }
+      return result;
+    }
+    
+    if (googleSheet) {
+      const newG = parseSheetToData(googleSheet, false);
+      if (newG.length > 0) {
+        // Replace global data
+        window.GDATA_LIVE = newG;
+        gCount = newG.length;
+        // Recompute word frequencies
+        const freq = {};
+        newG.filter(d=>d.t&&d.t.length>2).forEach(d => {
+          d.t.toLowerCase().replace(/[^\w\s]/g,' ').split(/\s+/).forEach(w => {
+            if (w.length>=4 && !STOP_WORDS.has(w)) freq[w]=(freq[w]||0)+1;
+          });
+        });
+        window.GWORDS_LIVE = Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,60);
+      }
+    }
+    if (appleSheet) {
+      const newA = parseSheetToData(appleSheet, true);
+      if (newA.length > 0) {
+        window.ADATA_LIVE = newA;
+        aCount = newA.length;
+        const freq = {};
+        newA.filter(d=>d.t&&d.t.length>2).forEach(d => {
+          d.t.toLowerCase().replace(/[^\w\s]/g,' ').split(/\s+/).forEach(w => {
+            if (w.length>=4 && !STOP_WORDS.has(w)) freq[w]=(freq[w]||0)+1;
+          });
+        });
+        window.AWORDS_LIVE = Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,40);
+      }
+    }
+    
+    // Update tab badges
+    if (gCount > 0) document.querySelector('.stab.google .sbadge').textContent = gCount;
+    if (aCount > 0) document.querySelector('.stab.apple .sbadge').textContent = aCount;
+    
+    const total = gCount + aCount;
+    status.className = 'upload-status show';
+    status.textContent = `✅ ${total} avaliações carregadas`;
+    setTimeout(() => { status.className = 'upload-status'; }, 4000);
+    
+    // Re-render
+    render();
+
+// ════════════════════ SHARE ════════════════════
+function openShareModal() {
+  document.getElementById('shareModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeShareModal(e) {
+  if (e && e.target !== document.getElementById('shareModal')) return;
+  document.getElementById('shareModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeShareModal({target:document.getElementById('shareModal')}); });
+
+function showToast(msg, duration=2800) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), duration);
+}
+
+function getDashSummary() {
+  const data = getD();
+  const rated = data.filter(d => d.r);
+  const avg = rated.length ? (rated.reduce((a,b)=>a+b.r,0)/rated.length).toFixed(1) : '—';
+  const neg = rated.filter(d=>d.r<=2).length;
+  const pos = rated.filter(d=>d.r>=4).length;
+  const negPct = rated.length ? Math.round(neg/rated.length*100) : 0;
+  const posPct = rated.length ? Math.round(pos/rated.length*100) : 0;
+  const storeName = store === 'google' ? 'Google Play Store' : 'Apple App Store';
+  return { rated: rated.length, avg, neg, pos, negPct, posPct, storeName };
+}
+
+function shareViaSlack(e) {
+  e.preventDefault();
+  const s = getDashSummary();
+  const msg = encodeURIComponent(
+    `📊 *Dashboard Comentários Jusbrasil — ${s.storeName}*\n` +
+    `• Total de avaliações: *${s.rated}*\n` +
+    `• Nota média: *${s.avg}★*\n` +
+    `• Positivos: *${s.pos}* (${s.posPct}%) | Negativos: *${s.neg}* (${s.negPct}%)\n` +
+    `• _Arquivo: dashboard_comentarios_jusbrasil.html_`
+  );
+  // Copy text to clipboard and open Slack
+  const raw = `📊 *Dashboard Comentários Jusbrasil — ${s.storeName}*\n• Total: ${s.rated} avaliações | Nota média: ${s.avg}★\n• Positivos: ${s.pos} (${s.posPct}%) | Negativos: ${s.neg} (${s.negPct}%)`;
+  navigator.clipboard.writeText(raw).then(() => {
+    showToast('✅ Resumo copiado! Cole no Slack.');
+    window.open('https://slack.com/intl/pt-br/', '_blank');
+  }).catch(() => {
+    showToast('📋 Copie o texto e cole no Slack');
+    window.open('https://slack.com/intl/pt-br/', '_blank');
+  });
+}
+
+function shareViaEmail(e) {
+  e.preventDefault();
+  const s = getDashSummary();
+  const subject = encodeURIComponent(`Dashboard Comentários Jusbrasil — ${s.storeName}`);
+  const body = encodeURIComponent(
+    `Olá,\n\nSegue o resumo do Dashboard de Comentários Jusbrasil (${s.storeName}):\n\n` +
+    `📊 Total de avaliações: ${s.rated}\n` +
+    `⭐ Nota média: ${s.avg}★\n` +
+    `👍 Positivos: ${s.pos} (${s.posPct}%)\n` +
+    `👎 Negativos: ${s.neg} (${s.negPct}%)\n\n` +
+    `O arquivo completo (dashboard_comentarios_jusbrasil.html) está em anexo — basta abrir em qualquer navegador.\n\n` +
+    `Atenciosamente,\nJusbrasil`
+  );
+  window.location.href = `mailto:?subject=${subject}&body=${body}`;
+  closeShareModal({target:document.getElementById('shareModal')});
+  showToast('📧 Abrindo cliente de e-mail...');
+}
+
+function shareViaWhatsApp(e) {
+  e.preventDefault();
+  const s = getDashSummary();
+  const text = encodeURIComponent(
+    `📊 *Dashboard Comentários Jusbrasil*\n` +
+    `Loja: ${s.storeName}\n` +
+    `Total: ${s.rated} avaliações | Nota média: ${s.avg}★\n` +
+    `✅ Positivos: ${s.pos} (${s.posPct}%) | ❌ Negativos: ${s.neg} (${s.negPct}%)`
+  );
+  window.open(`https://wa.me/?text=${text}`, '_blank');
+  closeShareModal({target:document.getElementById('shareModal')});
+}
+
+function shareViaTeams(e) {
+  e.preventDefault();
+  const s = getDashSummary();
+  const text = `Dashboard Comentários Jusbrasil — ${s.storeName} | Total: ${s.rated} avaliações | Nota: ${s.avg}★ | Positivos: ${s.pos} (${s.posPct}%) | Negativos: ${s.neg} (${s.negPct}%)`;
+  navigator.clipboard.writeText(text).then(() => {
+    showToast('✅ Resumo copiado! Cole no Teams.');
+    window.open('https://teams.microsoft.com', '_blank');
+  }).catch(() => {
+    window.open('https://teams.microsoft.com', '_blank');
+  });
+}
+
+function copyLink() {
+  const btn = document.getElementById('copyLinkBtn');
+  const text = 'dashboard_comentarios_jusbrasil.html — Jusbrasil App Reviews Dashboard';
+  navigator.clipboard.writeText(text).then(() => {
+    btn.classList.add('copied');
+    btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Copiado!';
+    showToast('✅ Copiado para a área de transferência!');
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar';
+    }, 2500);
+  });
+}
+
+function exportSummaryText() {
+  const s = getDashSummary();
+  const data = getD();
+  const txt = data.filter(d=>d.t&&d.t.trim().length>2);
+  const thCounts = {};
+  txt.forEach(d => { thCounts[d.th]=(thCounts[d.th]||0)+1; });
+  const topThemes = Object.entries(thCounts).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([t,c])=>`${t} (${c})`).join(', ');
+  const date = new Date().toLocaleDateString('pt-BR');
+  const summary = `DASHBOARD COMENTÁRIOS JUSBRASIL
+Data: ${date} | Loja: ${s.storeName}
+${'─'.repeat(42)}
+Total de avaliações: ${s.rated}
+Nota média:          ${s.avg}★
+Avaliações positivas: ${s.pos} (${s.posPct}%)
+Avaliações negativas: ${s.neg} (${s.negPct}%)
+Comentários c/ texto: ${txt.length}
+Principais temas:    ${topThemes || '—'}
+${'─'.repeat(42)}
+Fonte: Dashboard Interno Jusbrasil`;
+  navigator.clipboard.writeText(summary).then(() => {
+    showToast('📋 Resumo copiado para a área de transferência!');
+    closeShareModal({target:document.getElementById('shareModal')});
+  });
+}
+
+function downloadHTML() {
+  const blob = new Blob([document.documentElement.outerHTML], {type:'text/html;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'dashboard_comentarios_jusbrasil.html';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('💾 Download iniciado!');
+  closeShareModal({target:document.getElementById('shareModal')});
+}
+
+function exportCSV() {
+  const data = getD();
+  const rows = [['Nota','Data','Versão','Tema','Sentimento','Comentário']];
+  data.filter(d=>d.r).forEach(d => {
+    const snt = d.r>=4?'Positivo':d.r===3?'Neutro':'Negativo';
+    const ver = store==='apple'?(d.v||''):(d.v?'v'+d.v:'');
+    const txt = (d.t||'').replace(/"/g,'""');
+    rows.push([d.r, d.d||'', ver, d.th||'', snt, `"${txt}"`]);
+  });
+  const csv = '\uFEFF' + rows.map(r=>r.join(';')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  const storeName = store==='google'?'google':'apple';
+  a.href = URL.createObjectURL(blob);
+  a.download = `comentarios_jusbrasil_${storeName}_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('📊 CSV exportado com sucesso!');
+  closeShareModal({target:document.getElementById('shareModal')});
+}
+
+function exportScreenshot() {
+  closeShareModal({target:document.getElementById('shareModal')});
+  showToast('📸 Use Ctrl+Shift+S (ou Cmd+Shift+4 no Mac) para capturar a tela');
+}
+
+  } catch(err) {
+    console.error(err);
+    status.className = 'upload-status show err';
+    status.textContent = '❌ Formato não reconhecido';
+  }
+}
+
+// Override getD to use live data if available
+const _origGetD = getD;
+
+
+// Patch to support live uploaded data
+const _getD_orig = window.getD;
+function getD() {
+  // Use live data if uploaded
+  const raw = store === 'google'
+    ? (window.GDATA_LIVE || GDATA)
+    : (window.ADATA_LIVE || ADATA);
+  const now = new Date('2026-05-13');
+  return raw.filter(d => {
+    if (!d.d) return preset === 'all';
+    const dt = pd(d.d);
+    if (preset === '7d') { const c=new Date(now); c.setDate(c.getDate()-7); return dt>=c; }
+    if (preset === 'month') return d.d.startsWith('2026-05');
+    if (preset === 'custom' && cFrom && cTo) return dt>=pd(cFrom)&&dt<=pd(cTo);
+    return true;
+  });
+}
+
+
+// Override renderWordCloud to use live words when available
+const _origRenderWordCloud = renderWordCloud;
+function renderWordCloud(data) {
+  const baseWords = store === 'google'
+    ? (window.GWORDS_LIVE || GWORDS)
+    : (window.AWORDS_LIVE || AWORDS);
+  
+  const texts = data.filter(d=>d.t&&d.t.trim().length>2).map(d=>d.t);
+  const STOP = new Set(['para','esta','este','isso','aqui','mais','seus','suas','meus','minhas','pelo','pela','pelos','pelas','numa','você','voce','gente','tenho','tinha','estava','sobre','entre','antes','depois','agora','quando','porque','então','assim','muito','muita','também','ainda','mesmo','pode','podem','posso','deve','devem','todos','todas','todo','toda','outro','outra']);
+  const freq = {};
+  texts.forEach(t => {
+    const clean = t.toLowerCase().replace(/[^\w\s]/g,' ').replace(/\d+/g,'');
+    clean.split(/\s+/).forEach(w => { if(w.length>=4&&!STOP.has(w)) freq[w]=(freq[w]||0)+1; });
+  });
+  baseWords.forEach(([w,c]) => { freq[w]=(freq[w]||0)+Math.round(c*0.5); });
+  
+  const sorted = Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,55);
+  if (!sorted.length) { document.getElementById('wordCloud').innerHTML='<div style="color:var(--muted);font-size:13px">Sem comentários no período</div>'; return; }
+  
+  const max=sorted[0][1], min=sorted[sorted.length-1][1];
+  const COLORS=['#006B3E','#1E9E5E','#D97706','#DC2626','#2563EB','#7C3AED','#EA580C','#059669','#0891B2','#B91C1C','#1D4ED8','#6D28D9'];
+  document.getElementById('wcsub').textContent=`${texts.length} comentários analisados · ${sorted.length} palavras encontradas`;
+  document.getElementById('wordCloud').innerHTML=sorted.map(([word,cnt],i)=>{
+    const ratio=max>min?(cnt-min)/(max-min):0.5;
+    const fontSize=Math.round(11+ratio*28);
+    const opacity=0.55+ratio*0.45;
+    const color=COLORS[i%COLORS.length];
+    const weight=fontSize>22?700:600;
+    return `<span class="wword" style="font-size:${fontSize}px;color:${color};opacity:${opacity};font-weight:${weight}" title="${word}: ${cnt} menções">${word}</span>`;
+  }).join('');
+}
+
+
+</script>
+
+<!-- SHARE MODAL -->
+<div class="modal-overlay" id="shareModal" onclick="closeShareModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        Compartilhar Dashboard
+      </div>
+      <button class="modal-close" onclick="closeShareModal()">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- MESSAGING APPS -->
+      <div class="share-section-title">📱 Mensagens & Comunicação</div>
+      <div class="share-options">
+        <a class="share-opt" id="shareSlack" href="#" onclick="shareViaSlack(event)">
+          <div class="share-opt-icon" style="background:#4A154B1A">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#4A154B"><path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zm1.271 0a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zm0 1.271a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zm10.122 2.521a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zm-1.268 0a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zm-2.523 10.122a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zm0-1.268a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z"/></svg>
+          </div>
+          <div class="share-opt-text">
+            <div class="share-opt-label">Slack</div>
+            <div class="share-opt-desc">Enviar mensagem para um canal ou pessoa</div>
+          </div>
+          <span class="share-opt-arrow">›</span>
+        </a>
+
+        <a class="share-opt" id="shareEmail" href="#" onclick="shareViaEmail(event)">
+          <div class="share-opt-icon" style="background:#EA43351A">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#EA4335" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          </div>
+          <div class="share-opt-text">
+            <div class="share-opt-label">E-mail</div>
+            <div class="share-opt-desc">Abrir cliente de e-mail com resumo do dash</div>
+          </div>
+          <span class="share-opt-arrow">›</span>
+        </a>
+
+        <a class="share-opt" href="#" onclick="shareViaWhatsApp(event)">
+          <div class="share-opt-icon" style="background:#25D3661A">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#25D366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+          </div>
+          <div class="share-opt-text">
+            <div class="share-opt-label">WhatsApp</div>
+            <div class="share-opt-desc">Enviar link pelo WhatsApp Web</div>
+          </div>
+          <span class="share-opt-arrow">›</span>
+        </a>
+
+        <a class="share-opt" href="#" onclick="shareViaTeams(event)">
+          <div class="share-opt-icon" style="background:#6264A71A">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#6264A7"><path d="M20.625 5.4h-4.219V3.6a1.8 1.8 0 1 0-3.6 0v1.8H9.375a.375.375 0 0 0-.375.375v5.25c0 3.107 2.475 5.639 5.556 5.625a5.626 5.626 0 0 0 5.444-5.625V5.775a.375.375 0 0 0-.375-.375zm-8.25 1.35h6.75v4.275a3.375 3.375 0 1 1-6.75 0V6.75zM3.75 8.55a3.375 3.375 0 1 0 6.75 0 3.375 3.375 0 0 0-6.75 0zm2.625 5.4a4.5 4.5 0 0 0-3 4.238V19.5h9v-1.312a4.5 4.5 0 0 0-3-4.238 4.11 4.11 0 0 1-3 0z"/></svg>
+          </div>
+          <div class="share-opt-text">
+            <div class="share-opt-label">Microsoft Teams</div>
+            <div class="share-opt-desc">Compartilhar no Teams</div>
+          </div>
+          <span class="share-opt-arrow">›</span>
+        </a>
+      </div>
+
+      <div class="share-divider"></div>
+
+      <!-- COPY LINK -->
+      <div class="share-section-title">🔗 Link do arquivo</div>
+      <div class="copy-link-row">
+        <input class="copy-link-input" id="shareLinkInput" readonly value="dashboard_comentarios_jusbrasil.html" onclick="this.select()">
+        <button class="copy-link-btn" id="copyLinkBtn" onclick="copyLink()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copiar
+        </button>
+      </div>
+      <div style="font-size:10px;color:#6B8F7A;margin-top:5px">💡 Salve o arquivo HTML e envie diretamente — abre em qualquer navegador sem instalação.</div>
+
+      <div class="share-divider"></div>
+
+      <!-- EXPORT -->
+      <div class="share-section-title">📤 Exportar</div>
+      <div class="export-grid">
+        <button class="export-opt" onclick="exportScreenshot()">
+          <div class="export-opt-icon">🖼️</div>
+          <div class="export-opt-label">Captura da tela</div>
+          <div class="export-opt-desc">Print do estado atual</div>
+        </button>
+        <button class="export-opt" onclick="exportSummaryText()">
+          <div class="export-opt-icon">📋</div>
+          <div class="export-opt-label">Resumo em texto</div>
+          <div class="export-opt-desc">Copiar números-chave</div>
+        </button>
+        <button class="export-opt" onclick="downloadHTML()">
+          <div class="export-opt-icon">💾</div>
+          <div class="export-opt-label">Baixar HTML</div>
+          <div class="export-opt-desc">Arquivo completo offline</div>
+        </button>
+        <button class="export-opt" onclick="exportCSV()">
+          <div class="export-opt-icon">📊</div>
+          <div class="export-opt-label">Exportar CSV</div>
+          <div class="export-opt-desc">Dados do período atual</div>
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+</body>
+</html>
